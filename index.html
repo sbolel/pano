@@ -19,26 +19,33 @@
 <meta property="og:see_also" content="https://github.com/sbolel">
 <link rel="stylesheet" type="text/css" href="pano-2.0.0.css" media="screen">
 <base href="./">
+<meta name="pano-source-commit" content="2d50888dba49fe3b4c2a3e770808f13ed553868a">
+<style>
+  .pano-demo { max-width: 500px; margin-inline: auto; }
+  .pano-demo pano em { display: block; top: auto; margin-top: 0.5rem; }
+</style>
 </head>
 <body>
   <section class="page-header">
     <h1 class="project-name">Pano</h1>
     <h2 class="project-tagline">360-panoramic image viewer using <a onclick="return _tl('https://github.com/sbolel/panolens.js');" href="https://github.com/sbolel/panolens.js" target="_blank">Panolens.js</a></h2>
     <a id="gh-index" onclick="return _tl('https://github.com/sbolel/pano');" href="https://github.com/sbolel/pano" class="btn">View on GitHub</a>
-    <a id="gh-zip" onclick="return _tl('https://github.com/sbolel/pano/zipball/master');" href="https://github.com/sbolel/pano/zipball/master" class="btn">Download .zip</a>
-    <a id="gh-tar" onclick="return _tl('https://github.com/sbolel/pano/tarball/master');" href="https://github.com/sbolel/pano/tarball/master" class="btn">Download .tar.gz</a>
+    <a id="gh-zip" onclick="return _tl('https://github.com/sbolel/pano/zipball/main');" href="https://github.com/sbolel/pano/zipball/main" class="btn">Download .zip</a>
+    <a id="gh-tar" onclick="return _tl('https://github.com/sbolel/pano/tarball/main');" href="https://github.com/sbolel/pano/tarball/main" class="btn">Download .tar.gz</a>
   </section>
   <section class="main-content">
-    <pano width="2" height="1" src="https://sbolel.github.io/pano/img/588ca1b0bf_o.jpg" caption="Equirectangular Panorama: 'View From the Porch' by Bob Dass - https://flic.kr/p/gHXij9"/></pano>
+    <div class="pano-demo">
+      <pano width="2" height="1" src="./img/588ca1b0bf_o.jpg" caption="Equirectangular Panorama: 'View From the Porch' by Bob Dass - https://flic.kr/p/gHXij9"></pano>
+    </div>
     <footer class="site-footer">
       <span class="site-footer-owner"><a onclick="return _tl('https://github.com/sbolel/pano');" href="https://github.com/sbolel/pano">Pano</a> is maintained by <a onclick="return _tl('');" href="https://github.com/sbolel">Sinan Bolel</a> &amp; <a onclick="return _tl('https://github.com/prescottprue');" href="https://github.com/prescottprue">Prescott Prue</a>.</span>
       <span class="site-footer-owner">Based on <a href="https://github.com/pchen66/panolens.js">Panolens.js</a> by pchen66.</span>
     </footer>
   </section>
-  <script type="text/javascript" src="dist/pano-vendor-v3.0.0.min.js"></script>
-  <script type="text/javascript" src="dist/pano-v3.0.0.min.js"></script>
+  <script type="text/javascript" src="dist/3.0.0/pano-vendor.min.js"></script>
+  <script type="text/javascript" src="dist/3.0.0/pano.min.js"></script>
   <script defer>(function(ww, dd) {
-    pano=new ww.Pano.Page('pano');pano.init();
+    ww.pano=new ww.Pano.Page('pano');ww.pano.init();
     function dl(url, def, cb){var el=dd.getElementsByTagName('body')[0],ss=dd.createElement('script');
     ss.src = url; ss.type='text/javascript';ss.async=true;ss.defer=def?def:true;
     if(cb){ss.onload=cb;}el.parentNode.appendChild(ss, el);};
