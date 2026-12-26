@@ -6,6 +6,8 @@ const { version } = require('../package.json')
 
 const root = path.resolve(__dirname, '..')
 const panolensLicense = readFileSync(require.resolve('panolens/LICENSE'), 'utf8').trim()
+const tweenEntry = require.resolve('@tweenjs/tween.js', { paths: [path.dirname(require.resolve('panolens'))] })
+const tweenLicense = readFileSync(path.resolve(tweenEntry, '../../LICENSE'), 'utf8').trim()
 const threeLicense = readFileSync(path.resolve(require.resolve('three'), '../../LICENSE'), 'utf8').trim()
 
 module.exports = ({ dev = false, library } = {}) => {
@@ -35,13 +37,16 @@ module.exports = ({ dev = false, library } = {}) => {
         banner: [
           `pano.js v${version} | (c) Sinan Bolel & Prescott Prue`,
           'Panolens.js\n' + panolensLicense,
-          ...(!library ? ['Three.js\n' + threeLicense] : [])
+          ...(!library ? ['Tween.js\n' + tweenLicense, 'Three.js\n' + threeLicense] : [])
         ].join('\n\n')
       })
     ],
     optimization: {
       minimize: !library && !dev,
-      minimizer: [new TerserPlugin()],
+      minimizer: [new TerserPlugin({
+        extractComments: false,
+        terserOptions: { format: { comments: /^!|@license/ } }
+      })],
       splitChunks: library
         ? false
         : {

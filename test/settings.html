@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pano settings isolation</title>
+<style>
+  main { width: min(420px, 90vw, 80vh) }
+  pano { display: block }
+</style>
+<main>
+  <pano width="420" height="210"></pano>
+  <pano width="420" height="210"></pano>
+</main>
+<output>Running…</output>
+<script src="../dist/pano-vendor.min.js"></script>
+<script src="../dist/pano.min.js"></script>
+<script type="module">
+  const result = document.querySelector('output')
+  try {
+    const image = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="210"><rect width="420" height="210" fill="teal"/></svg>'
+    for (const node of document.querySelectorAll('pano')) {
+      node.setAttribute('src', 'data:image/svg+xml,' + encodeURIComponent(image))
+    }
+    const page = new Pano.Page('pano')
+    const [first, second] = page.panos
+    const ready = page.panos.map(({ pano }) => new Promise((resolve, reject) => {
+      pano.addEventListener('enter-fade-complete', resolve)
+      pano.addEventListener('error', () => reject(new Error('Failed to load test image')))
+    }))
+    page.init()
+    await Promise.all(ready)
+    first.viewer.widget.settingElement.click()
+    const mask = first.viewer.widget.mask.getBoundingClientRect()
+    const box = first.container.getBoundingClientRect()
+    if (!mask.width || mask.width !== box.width || mask.height !== box.height) {
+      throw new Error('Settings mask exceeds its own viewer')
+    }
+    const other = second.container.getBoundingClientRect()
+    const target = document.elementFromPoint(other.left + other.width / 2, other.top + other.height / 2)
+    if (target !== second.viewer.renderer.domElement) throw new Error('Second viewer is obstructed')
+    target.click()
+    if (!first.viewer.widget.settingElement.activated) throw new Error('Click reached the first viewer')
+    result.textContent = 'PASS'
+  } catch (error) {
+    result.textContent = 'FAIL — ' + error.message
+    throw error
+  }
+</script>

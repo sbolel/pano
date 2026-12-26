@@ -1256,6 +1256,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tweenjs/tween.js@npm:^25.0.0":
+  version: 25.0.0
+  resolution: "@tweenjs/tween.js@npm:25.0.0"
+  checksum: 10c0/372a85913ad088b8d2720e4a5e90469e411e0757b5f3a52da6a7403f1722236b853bc9c78d9437b1f30db61199efe45e7ec40484def2ab1fe7c2334de0673ef3
+  languageName: node
+  linkType: hard
+
 "@types/convert-source-map@npm:^2.0.0":
   version: 2.0.3
   resolution: "@types/convert-source-map@npm:2.0.3"
@@ -3984,10 +3991,11 @@ __metadata:
 
 "panolens@file:vendor/panolens-0.12.1.tgz::locator=pano%40workspace%3A.":
   version: 0.12.1
-  resolution: "panolens@file:vendor/panolens-0.12.1.tgz#vendor/panolens-0.12.1.tgz::hash=c47019&locator=pano%40workspace%3A."
+  resolution: "panolens@file:vendor/panolens-0.12.1.tgz#vendor/panolens-0.12.1.tgz::hash=eae190&locator=pano%40workspace%3A."
   dependencies:
+    "@tweenjs/tween.js": "npm:^25.0.0"
     three: "npm:^0.188.0"
-  checksum: 10c0/fd3a24416e872c4cf629d43467c3bd39be5189e1f5e6bd12705966d0555139dd42e17f0ebbd4eb1fa4dffe33cc92457052c8c1552f35d228c261ce4b7406c8c0
+  checksum: 10c0/9068f6643c4cff52b4e75c22eeb8a34cdb99c962ec07080fd342e7c2ae4835fbaf0587854f72d9b32b7c05e1800ef8da39a97c6c2b9be19db155d774c4884d06
   languageName: node
   linkType: hard
 

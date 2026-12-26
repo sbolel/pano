@@ -9,6 +9,8 @@ import * as THREE from 'three'
 
 import * as PANOLENS from 'panolens'
 
+export { PANOLENS }
+
 // expose THREE to window
 if (typeof window !== 'undefined' && typeof window.THREE === 'undefined') {
   window.THREE = THREE
@@ -45,6 +47,9 @@ export class Element {
       throw new Error('No jQuery pattern for panorama container provided.')
     }
     this.container = container
+    // Keep the absolutely positioned settings mask inside this viewer.
+    const position = container.ownerDocument.defaultView.getComputedStyle(container).position
+    if (!position || position === 'static') container.style.position = 'relative'
     // calculate the aspect ratio for the pano container
     const width = Number(this.container.attributes.width.nodeValue) * 1.0
     const height = Number(this.container.attributes.height.nodeValue) * 1.0
@@ -112,6 +117,7 @@ export class Page {
 }
 
 const Pano = {
+  PANOLENS,
   Element,
   Page
 }

@@ -44,6 +44,18 @@ You can either install via npm and include the scripts in your build process, o
 
   Pano requires WebGL 2. When using the browser build without an existing Three.js global, Pano exposes its bundled Three.js as `window.THREE`. Use that instance for Three.js objects you add to a viewer. The npm module and CommonJS entrypoints instead share the application's installed Three.js r188 dependency.
 
+### Extending a viewer
+
+Use `Pano.PANOLENS` for objects added to a Pano viewer, including infospots. The npm builds also interoperate with an independently imported copy of the matching fork when both use the same Three.js instance. Keep module formats consistent. Browser builds carry the third-party notices inline.
+
+```js
+const page = new Pano.Page('pano')
+const spot = new Pano.PANOLENS.Infospot(350)
+spot.position.set(1000, 100, -2000)
+page.panos[0].pano.add(spot)
+page.init()
+```
+
 ## Usage
 
 1. Instantiate `Pano.Page` object
@@ -62,7 +74,7 @@ You can either install via npm and include the scripts in your build process, o
 
 2. Add `<pano>` elemement HTML
 
-    Give each `<pano>` element a block layout and include its `width`, `height`, and `src` attributes. The caption is optional.
+    Give each `<pano>` element a block layout and include its `width`, `height`, and `src` attributes. The caption is optional. Pano sets statically positioned containers to `position: relative` to keep the settings overlay within each viewer.
 
     ```html
     <pano style="display: block" width="1024" height="512" src="https://sbolel.github.io/pano/img/588ca1b0bf_o.jpg" caption="Equirectangular Panorama"></pano>
@@ -78,6 +90,8 @@ You can either install via npm and include the scripts in your build process, o
 ## Local development
 
 Use Node.js 24.15 or later on the 24 LTS line, or Node.js 26 or later. Install the exact lockfile with `node .yarn/releases/yarn-4.19.0.cjs install --immutable`, then run `npm run lint`, `npm test`, and `npm run build`.
+
+The build runs `npm run test:dist` against the generated ESM, CommonJS and browser artifacts. After a build, open `test/settings.html` in desktop Chrome to check Settings isolation between two real viewers. The vendored archive comes from `sbolel/panolens.js@d351b599a50e81e25f620216dc73a136e9022045`.
 
 The build uses the local Panolens package in `vendor/` and bundles it into all Pano entrypoints. To refresh it, run `npm ci` and `npm run build-closure` in the sibling panolens.js checkout, then run `npm pack --ignore-scripts --pack-destination /path/to/pano/vendor` there. Run the pinned Yarn CLI with `install` in Pano to refresh its lockfile and verify both projects together. The vendored package is a build dependency and is recorded in the lockfile by checksum, so Pano's CI can reproduce the build from its own checkout.
 
