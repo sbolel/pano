@@ -2,30 +2,30 @@
   "name": "pano",
   "version": "3.0.0",
   "description": "Easily add multiple 360-panoramic viewers to a page using Panolens.js",
-  "main": "dist/pano.js",
-  "jsnext:main": "src/pano.js",
+  "main": "lib/pano.cjs",
+  "jsnext:main": "lib/index.js",
   "type": "module",
   "scripts": {
     "clean": "rimraf dist lib coverage",
-    "lint": "standard ./src/**/*.js",
+    "lint": "standard \"src/**/*.js\" \"test/**/*.js\"",
     "fix": "npm run lint -- --fix",
     "copy": "node ./bin/copy.cjs",
-    "test": "mocha -R spec ./test/setup.js ./test/**/*.spec.js",
-    "test:cov": "babel-node $(npm bin)/isparta cover --report lcov ./node_modules/mocha/bin/_mocha -- ./test --recursive",
-    "build:lib": "babel src --out-dir lib",
-    "build:umd": "webpack ./src/index.js --config webpack-development.config.cjs",
-    "build:umd:min": "webpack ./src/index.js --config webpack-production.config.cjs",
-    "build": "run-s clean copy build:lib build:umd build:umd:min",
-    "watch:umd": "npm run build:umd -- --stats --progress --colors --watch",
-    "watch:lib": "npm run build:lib -- --stats --progress --colors --watch",
+    "test": "mocha --require ./test/setup.js \"test/**/*.spec.js\"",
+    "test:cov": "NODE_V8_COVERAGE=coverage/v8 npm test",
+    "build:lib": "webpack --config webpack-library.config.cjs",
+    "build:umd": "webpack --config webpack-development.config.cjs",
+    "build:umd:min": "webpack --config webpack-production.config.cjs",
+    "build": "npm run clean && npm run copy && npm run build:lib && npm run build:umd && npm run build:umd:min && npm run test:dist",
+    "watch:umd": "npm run build:umd -- --watch --progress",
+    "watch:lib": "npm run build:lib -- --watch --progress",
     "watch": "npm run watch:umd",
-    "prepublish": "run-s clean test build"
+    "prepublishOnly": "npm run lint && npm test && npm run build",
+    "test:dist": "node --test test/distribution.test.js"
   },
-  "packageManager": "yarn@3.6.0",
+  "packageManager": "yarn@4.19.0",
   "engines": {
-    "node": "19",
-    "npm": "9.7.1",
-    "yarn": "3.6.0"
+    "node": "^24.15.0 || >=26",
+    "yarn": "4.19.0"
   },
   "authors": [
     {
@@ -61,26 +61,43 @@
     "vr"
   ],
   "dependencies": {
-    "panolens": "^0.12.1",
-    "three": "^0.160.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "@babel/cli": "^7.23.0",
-    "@babel/core": "^7.23.7",
-    "@babel/plugin-transform-runtime": "^7.22.15",
-    "@babel/preset-env": "^7.22.20",
-    "@babel/runtime": "^7.23.7",
-    "babel-loader": "^9.1.3",
-    "chai": "^4.3.8",
-    "fs-extra": "^11.1.1",
-    "isparta": "^4.1.1",
-    "jsdom": "^22.1.0",
-    "mocha": "^10.2.0",
-    "npm-run-all": "^4.0.2",
-    "rimraf": "^5.0.5",
-    "standard": "^17.1.0",
-    "terser-webpack-plugin": "^5.3.9",
-    "webpack": "^5.104.1",
-    "webpack-cli": "^5.1.4"
+    "@babel/core": "^8.1.9",
+    "@babel/plugin-transform-runtime": "^8.1.6",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/runtime": "^8.1.8",
+    "babel-loader": "^10.1.1",
+    "chai": "^6.3.0",
+    "fs-extra": "^11.4.1",
+    "jsdom": "^31.3.0",
+    "mocha": "^12.0.3",
+    "panolens": "file:vendor/panolens-0.12.1.tgz",
+    "rimraf": "^6.1.6",
+    "standard": "^17.1.2",
+    "terser-webpack-plugin": "^5.6.1",
+    "webpack": "^5.114.4",
+    "webpack-cli": "^8.0.0"
+  },
+  "module": "lib/index.js",
+  "exports": {
+    ".": {
+      "import": "./lib/index.js",
+      "require": "./lib/pano.cjs"
+    },
+    "./dist/*": "./dist/*",
+    "./lib/*": "./lib/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "lib",
+    "LICENSE",
+    "README.md"
+  ],
+  "resolutions": {
+    "mocha/glob": "15.0.15",
+    "mocha/minimatch": "11.0.27"
   }
 }

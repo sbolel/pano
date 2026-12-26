@@ -9,6 +9,8 @@ import * as THREE from 'three'
 
 import * as PANOLENS from 'panolens'
 
+export { PANOLENS }
+
 // expose THREE to window
 if (typeof window !== 'undefined' && typeof window.THREE === 'undefined') {
   window.THREE = THREE
@@ -36,8 +38,7 @@ export class Element {
       autoHideControlBar: true,
       autoHideInfospot: true,
       controlBar: true,
-      controlButtons: ['fullscreen', 'vr'],
-      passiveRendering: false
+      controlButtons: ['fullscreen', 'setting']
     }
   }
 
@@ -46,15 +47,36 @@ export class Element {
       throw new Error('No jQuery pattern for panorama container provided.')
     }
     this.container = container
+    // Keep the absolutely positioned settings mask inside this viewer.
+    const { position, display } = container.ownerDocument.defaultView.getComputedStyle(container)
+    if (!position || position === 'static') container.style.position = 'relative'
+    // Contain Panolens' floated controls so they cannot shift the next canvas.
+    if (display === 'block') container.style.display = 'flow-root'
     // calculate the aspect ratio for the pano container
     const width = Number(this.container.attributes.width.nodeValue) * 1.0
     const height = Number(this.container.attributes.height.nodeValue) * 1.0
     const aspect = height / width
     const targetHeight = aspect * this.container.parentElement.offsetWidth
-    // set the height of container to calculated target height
-    this.container.style.setProperty('height', `${targetHeight}px`)
-    // set the config
+    // A caption needs room in normal flow, outside the canvas and Settings mask.
     this.config = Element.getConfig(container)
+    let surface = container
+    if (container.getAttribute('caption') && this.config.container === container) {
+      // Keep the viewport and caption together as one full-width flex or grid item.
+      const content = container.ownerDocument.createElement('div')
+      content.className = 'pano-content'
+      content.style.width = '100%'
+      content.style.minWidth = '0px'
+      container.appendChild(content)
+      this.captionContainer = content
+      surface = container.ownerDocument.createElement('div')
+      surface.className = 'pano-viewport'
+      surface.style.position = 'relative'
+      surface.style.display = 'flow-root'
+      container.style.height = 'auto'
+      content.appendChild(surface)
+      this.config.container = surface
+    }
+    surface.style.height = `${targetHeight}px`
     // set the img src from container attributes
     this.src = this.container.attributes.src.nodeValue
     // initialize the panorama and camera
@@ -68,11 +90,12 @@ export class Element {
   }
 
   appendCaption () {
-    this.caption = this.container.attributes.caption.nodeValue
-    if (this.caption && this.caption !== '') {
+    this.caption = this.container.getAttribute('caption')
+    if (this.caption) {
       const captionDiv = document.createElement('em')
       captionDiv.appendChild(document.createTextNode(this.caption))
-      this.container.appendChild(captionDiv)
+      const parent = this.captionContainer || this.container
+      parent.appendChild(captionDiv)
     }
   }
 }
@@ -97,7 +120,9 @@ export class Page {
       throw new Error('No jQuery pattern for panorama container provided.')
     }
     this.panos = []
-    this.elements = document.getElementsByTagName('pano')
+    this.elements = typeof containers === 'string'
+      ? document.getElementsByTagName(containers)
+      : containers
     for (let i = 0; i < this.elements.length; i++) {
       this.panos.push(new Element(this.elements[i]))
     }
@@ -111,6 +136,7 @@ export class Page {
 }
 
 const Pano = {
+  PANOLENS,
   Element,
   Page
 }
