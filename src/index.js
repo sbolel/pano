@@ -48,8 +48,10 @@ export class Element {
     }
     this.container = container
     // Keep the absolutely positioned settings mask inside this viewer.
-    const position = container.ownerDocument.defaultView.getComputedStyle(container).position
+    const { position, display } = container.ownerDocument.defaultView.getComputedStyle(container)
     if (!position || position === 'static') container.style.position = 'relative'
+    // Contain Panolens' floated controls so they cannot shift the next canvas.
+    if (display === 'block') container.style.display = 'flow-root'
     // calculate the aspect ratio for the pano container
     const width = Number(this.container.attributes.width.nodeValue) * 1.0
     const height = Number(this.container.attributes.height.nodeValue) * 1.0

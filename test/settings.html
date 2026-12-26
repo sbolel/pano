@@ -27,17 +27,34 @@
     }))
     page.init()
     await Promise.all(ready)
-    first.viewer.widget.settingElement.click()
-    const mask = first.viewer.widget.mask.getBoundingClientRect()
-    const box = first.container.getBoundingClientRect()
-    if (!mask.width || mask.width !== box.width || mask.height !== box.height) {
-      throw new Error('Settings mask exceeds its own viewer')
+    for (const [active, other] of [[first, second], [second, first]]) {
+      const { widget, renderer } = active.viewer
+      widget.settingElement.click()
+      const canvas = renderer.domElement.getBoundingClientRect()
+      const mask = widget.mask.getBoundingClientRect()
+      const box = active.container.getBoundingClientRect()
+      for (const edge of ['top', 'left', 'right', 'bottom']) {
+        if (!mask.width || Math.abs(mask[edge] - canvas[edge]) > 1 || Math.abs(box[edge] - canvas[edge]) > 1) {
+          throw new Error('Settings mask, container and canvas are misaligned at ' + edge)
+        }
+      }
+      const bottom = document.elementFromPoint(canvas.left + canvas.width / 2, canvas.bottom - 34)
+      if (bottom !== widget.mask) throw new Error('Settings mask missed the bottom of the canvas')
+
+      const rect = other.viewer.renderer.domElement.getBoundingClientRect()
+      const clientX = rect.left + rect.width / 2
+      const clientY = rect.top + rect.height / 2
+      const target = document.elementFromPoint(clientX, clientY)
+      if (target !== other.viewer.renderer.domElement) throw new Error('Other viewer is obstructed')
+      for (const hidden of [true, false]) {
+        for (const type of ['mousedown', 'mouseup']) {
+          target.dispatchEvent(new MouseEvent(type, { clientX, clientY, bubbles: true, cancelable: true }))
+        }
+        if (other.viewer.widget.barElement.isHidden !== hidden) throw new Error('Canvas click failed')
+        if (!widget.settingElement.activated || widget.barElement.isHidden) throw new Error('Click crossed viewers')
+      }
+      widget.settingElement.click()
     }
-    const other = second.container.getBoundingClientRect()
-    const target = document.elementFromPoint(other.left + other.width / 2, other.top + other.height / 2)
-    if (target !== second.viewer.renderer.domElement) throw new Error('Second viewer is obstructed')
-    target.click()
-    if (!first.viewer.widget.settingElement.activated) throw new Error('Click reached the first viewer')
     result.textContent = 'PASS'
   } catch (error) {
     result.textContent = 'FAIL — ' + error.message

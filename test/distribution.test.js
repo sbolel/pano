@@ -39,11 +39,19 @@ for (const format of ['ESM', 'CommonJS']) {
     t.after(() => { Pano.Element.getConfig = getConfig })
     document.body.innerHTML = '<pano width="500" height="250" src="data:image/png;base64,"></pano>'
     const container = document.body.firstElementChild
+    container.style.display = format === 'CommonJS' ? 'grid' : 'block'
     if (format === 'CommonJS') container.style.position = 'absolute'
     const element = new Pano.Element(container)
     t.after(() => element.viewer.destroy())
     element.init()
     assert.equal(container.style.position, format === 'CommonJS' ? 'absolute' : 'relative')
+    assert.equal(container.style.display, format === 'CommonJS' ? 'grid' : 'flow-root')
+    const click = { target: renderer.domElement, clientX: 50, clientY: 50, preventDefault () {} }
+    for (const hidden of [true, false]) {
+      element.viewer.onMouseDown(click)
+      element.viewer.onMouseUp(click)
+      assert.equal(element.viewer.widget.barElement.isHidden, hidden)
+    }
     assert.ok(element.pano instanceof Three.Mesh)
     assert.ok(element.pano instanceof Panolens.ImagePanorama)
     const spot = new Panolens.Infospot()
