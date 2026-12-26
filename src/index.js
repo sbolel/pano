@@ -36,8 +36,7 @@ export class Element {
       autoHideControlBar: true,
       autoHideInfospot: true,
       controlBar: true,
-      controlButtons: ['fullscreen', 'vr'],
-      passiveRendering: false
+      controlButtons: ['fullscreen', 'setting']
     }
   }
 
@@ -68,8 +67,8 @@ export class Element {
   }
 
   appendCaption () {
-    this.caption = this.container.attributes.caption.nodeValue
-    if (this.caption && this.caption !== '') {
+    this.caption = this.container.getAttribute('caption')
+    if (this.caption) {
       const captionDiv = document.createElement('em')
       captionDiv.appendChild(document.createTextNode(this.caption))
       this.container.appendChild(captionDiv)
@@ -97,7 +96,9 @@ export class Page {
       throw new Error('No jQuery pattern for panorama container provided.')
     }
     this.panos = []
-    this.elements = document.getElementsByTagName('pano')
+    this.elements = typeof containers === 'string'
+      ? document.getElementsByTagName(containers)
+      : containers
     for (let i = 0; i < this.elements.length; i++) {
       this.panos.push(new Element(this.elements[i]))
     }

@@ -33,14 +33,16 @@ You can either install via npm and include the scripts in your build process, o
     import * as Pano from 'pano'
     ```
 
-* **Using the CDN**
+* **Using the browser build**
 
-  Include scripts via CDN by adding them to your `index.html`:
+  Serve both files from the same build and load the vendor file first.
 
   ```html
-  <script type="text/javascript" src="//sinanbolel.firebaseapp.com/cdn/pano-vendor-v3.0.0.min.js"></script>
-  <script type="text/javascript" src="//sinanbolel.firebaseapp.com/cdn/pano-v3.0.0.min.js"></script>
+  <script src="./dist/pano-vendor.min.js"></script>
+  <script src="./dist/pano.min.js"></script>
   ```
+
+  Pano requires WebGL 2. When using the browser build without an existing Three.js global, Pano exposes its bundled Three.js as `window.THREE`. Use that instance for Three.js objects you add to a viewer. The npm module and CommonJS entrypoints instead share the application's installed Three.js r188 dependency.
 
 ## Usage
 
@@ -60,10 +62,10 @@ You can either install via npm and include the scripts in your build process, o
 
 2. Add `<pano>` elemement HTML
 
-    Include the required `width`, `height`, `src`, `caption` (optional) attributes for the `<pano>` element(s) in your view:
+    Give each `<pano>` element a block layout and include its `width`, `height`, and `src` attributes. The caption is optional.
 
     ```html
-    <pano width="1024" height="512" src="https://sbolel.github.io/pano/img/588ca1b0bf_o.jpg" caption="Equirectangular Panorama"/></pano>
+    <pano style="display: block" width="1024" height="512" src="https://sbolel.github.io/pano/img/588ca1b0bf_o.jpg" caption="Equirectangular Panorama"></pano>
     ```
 
 1. Initialize all `<pano>` elements on the page
@@ -72,6 +74,12 @@ You can either install via npm and include the scripts in your build process, o
     var panoPage = new Pano.Page('pano')
     panoPage.init()
     ```
+
+## Local development
+
+Use Node.js 24.15 or later on the 24 LTS line, or Node.js 26 or later. Install the exact lockfile with `node .yarn/releases/yarn-4.19.0.cjs install --immutable`, then run `npm run lint`, `npm test`, and `npm run build`.
+
+The build uses the local Panolens package in `vendor/` and bundles it into all Pano entrypoints. To refresh it, run `npm ci` and `npm run build-closure` in the sibling panolens.js checkout, then run `npm pack --ignore-scripts --pack-destination /path/to/pano/vendor` there. Run the pinned Yarn CLI with `install` in Pano to refresh its lockfile and verify both projects together. The vendored package is a build dependency and is recorded in the lockfile by checksum, so Pano's CI can reproduce the build from its own checkout.
 
 ## Credits
 
