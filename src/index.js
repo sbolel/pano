@@ -1,6 +1,5 @@
 /**
  * Pano.js
- * @version 3.0.0
  * @license MIT
  * @exports Pano
  * @requires panolens.js

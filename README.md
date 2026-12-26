@@ -95,6 +95,10 @@ The build runs `npm run test:dist` against the generated ESM, CommonJS and brows
 
 The build uses the local Panolens package in `vendor/` and bundles it into all Pano entrypoints. To refresh it, run `npm ci` and `npm run build-closure` in the sibling panolens.js checkout, then run `npm pack --ignore-scripts --pack-destination /path/to/pano/vendor` there. Run the pinned Yarn CLI with `install` in Pano to refresh its lockfile and verify both projects together. The vendored package is a build dependency and is recorded in the lockfile by checksum, so Pano's CI can reproduce the build from its own checkout.
 
+## Release history
+
+The [GitHub v3.0.0 release](https://github.com/sbolel/pano/releases/tag/v3.0.0) is the 2023 release from commit [`4838dc3`](https://github.com/sbolel/pano/commit/4838dc3d63173dfd039de523a20ba74ea73e56bd). The [npm `pano@3.0.0` package](https://www.npmjs.com/package/pano/v/3.0.0) came from the 2026 build at [`2d50888`](https://github.com/sbolel/pano/commit/2d50888dba49fe3b4c2a3e770808f13ed553868a). Both releases retain their original addresses. Pano 4.0.0 uses a new version for the breaking changes since the 2023 GitHub release and gives future GitHub and npm releases a common version and source commit.
+
 ## Credits
 
 * [prescottprue](http://github.com/prescottprue) - Webpack implementation, tests, coverage
