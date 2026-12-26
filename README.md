@@ -74,7 +74,7 @@ page.init()
 
 2. Add `<pano>` elemement HTML
 
-    Give each `<pano>` element a block layout and include its `width`, `height`, and `src` attributes. The caption is optional. Pano uses `position: relative` on static containers and `display: flow-root` on block containers so each settings overlay stays aligned with its own canvas. Existing grid and flex layouts are preserved.
+    Give each `<pano>` element a block layout and include its `width`, `height`, and `src` attributes. The caption is optional. Captioned elements group the viewport and caption in a single full-width child so the caption stays below the canvas in block, flex and grid layouts. Pano’s `Element.container` remains the original host and its `viewer.container` refers to the rendering surface. Pano uses `position: relative` on static containers and `display: flow-root` on block containers so each settings overlay stays aligned with its own canvas. Existing grid and flex layouts are preserved.
 
     ```html
     <pano style="display: block" width="1024" height="512" src="https://sbolel.github.io/pano/img/588ca1b0bf_o.jpg" caption="Equirectangular Panorama"></pano>
@@ -91,7 +91,7 @@ page.init()
 
 Use Node.js 24.15 or later on the 24 LTS line, or Node.js 26 or later. Install the exact lockfile with `node .yarn/releases/yarn-4.19.0.cjs install --immutable`, then run `npm run lint`, `npm test`, and `npm run build`.
 
-The build runs `npm run test:dist` against the generated ESM, CommonJS and browser artifacts. After a build, open `test/settings.html` in desktop Chrome to check canvas alignment, Settings coverage and independent click controls in both viewers. The vendored archive comes from `sbolel/panolens.js@58b0af510b860cab232e9e8a4e294522256405af`.
+The build runs `npm run test:dist` against the generated ESM, CommonJS and browser artifacts. After a build, open `test/settings.html` in desktop Chrome to check caption visibility, resizing, Settings isolation, reticle targeting and teardown. The first viewer defaults to flex. Use `?layout=grid` and `?layout=block` for the other layouts. The vendored archive was built from `sbolel/panolens.js@cd3221fc7f93225216c81b99bd0275476bb13f0b`.
 
 The build uses the local Panolens package in `vendor/` and bundles it into all Pano entrypoints. To refresh it, run `npm ci` and `npm run build-closure` in the sibling panolens.js checkout, then run `npm pack --ignore-scripts --pack-destination /path/to/pano/vendor` there. Run the pinned Yarn CLI with `install` in Pano to refresh its lockfile and verify both projects together. The vendored package is a build dependency and is recorded in the lockfile by checksum, so Pano's CI can reproduce the build from its own checkout.
 

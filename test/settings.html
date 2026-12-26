@@ -3,11 +3,14 @@
 <title>Pano settings isolation</title>
 <style>
   main { width: min(420px, 90vw, 80vh) }
+  body { min-height: 150vh }
   pano { display: block }
+  button { width: 100%; height: 44px }
 </style>
 <main>
+  <pano width="420" height="210" caption="First panorama"></pano>
   <pano width="420" height="210"></pano>
-  <pano width="420" height="210"></pano>
+  <button type="button">Continue</button>
 </main>
 <output>Running…</output>
 <script src="../dist/pano-vendor.min.js"></script>
@@ -19,6 +22,9 @@
     for (const node of document.querySelectorAll('pano')) {
       node.setAttribute('src', 'data:image/svg+xml,' + encodeURIComponent(image))
     }
+    const layout = new URLSearchParams(location.search).get('layout') || 'flex'
+    if (!['block', 'flex', 'grid'].includes(layout)) throw new Error('Unknown layout')
+    document.querySelector('pano').style.display = layout
     const page = new Pano.Page('pano')
     const [first, second] = page.panos
     const ready = page.panos.map(({ pano }) => new Promise((resolve, reject) => {
@@ -27,12 +33,33 @@
     }))
     page.init()
     await Promise.all(ready)
+    const caption = first.container.querySelector('em')
+    const checkLayout = () => {
+      const box = caption.getBoundingClientRect()
+      const canvas = first.viewer.renderer.domElement.getBoundingClientRect()
+      if (!canvas.width || !canvas.height || Math.abs(canvas.width - first.container.clientWidth) > 1 ||
+          Math.abs(first.viewer.camera.aspect - canvas.width / canvas.height) > 0.01) {
+        throw new Error('Incorrect canvas size or camera aspect in ' + layout)
+      }
+      if (box.top < canvas.bottom || box.bottom > second.container.getBoundingClientRect().top ||
+          document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) !== caption) {
+        throw new Error('First caption is obscured in ' + layout)
+      }
+    }
+    checkLayout()
+    const main = document.querySelector('main')
+    main.style.width = (main.clientWidth - 40) + 'px'
+    first.viewer.onWindowResize()
+    checkLayout()
+    main.style.removeProperty('width')
+    first.viewer.onWindowResize()
+    checkLayout()
     for (const [active, other] of [[first, second], [second, first]]) {
       const { widget, renderer } = active.viewer
       widget.settingElement.click()
       const canvas = renderer.domElement.getBoundingClientRect()
       const mask = widget.mask.getBoundingClientRect()
-      const box = active.container.getBoundingClientRect()
+      const box = active.viewer.container.getBoundingClientRect()
       for (const edge of ['top', 'left', 'right', 'bottom']) {
         if (!mask.width || Math.abs(mask[edge] - canvas[edge]) > 1 || Math.abs(box[edge] - canvas[edge]) > 1) {
           throw new Error('Settings mask, container and canvas are misaligned at ' + edge)
@@ -55,6 +82,43 @@
       }
       widget.settingElement.click()
     }
+    const { viewer } = second
+    const { widget } = viewer
+    const button = document.querySelector('button')
+    const buttonBox = button.getBoundingClientRect()
+    const buttonTarget = () => document.elementFromPoint(buttonBox.right - 66, buttonBox.top + 22)
+    if (buttonTarget() !== button) throw new Error('Button obstructed before hiding controls')
+    viewer.toggleControlBar()
+    await Promise.all(widget.barElement.getAnimations().map(animation => animation.finished))
+    if (buttonTarget() !== button) throw new Error('Hidden control intercepted the button')
+    viewer.toggleControlBar()
+
+    const { Infospot, MODES } = Pano.PANOLENS
+    const spot = new Infospot()
+    spot.position.set(0, 0, -2000)
+    second.pano.add(spot)
+    second.pano.toggleInfospotVisibility(true)
+    const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+    for (const mode of [MODES.CARDBOARD, MODES.STEREO]) {
+      viewer.enableEffect(mode)
+      await frame()
+      if (viewer.hoverObject !== spot) throw new Error('Reticle missed the centered infospot')
+      const oldTop = viewer.container.getBoundingClientRect().top
+      window.scrollBy(0, mode === MODES.CARDBOARD ? 40 : -40)
+      await frame()
+      if (viewer.container.getBoundingClientRect().top === oldTop || viewer.hoverObject !== spot ||
+          viewer.raycasterPoint.x !== 0 || viewer.raycasterPoint.y !== 0) {
+        throw new Error('Reticle did not track the scrolled viewport')
+      }
+      viewer.enableEffect(MODES.NORMAL)
+    }
+
+    const firstWidget = first.viewer.widget
+    firstWidget.settingElement.click()
+    const { mask } = firstWidget
+    if (mask.style.display !== 'block') throw new Error('Settings failed to open before destroy')
+    first.viewer.destroy()
+    if (mask.isConnected) throw new Error('Settings mask survived viewer destruction')
     result.textContent = 'PASS'
   } catch (error) {
     result.textContent = 'FAIL — ' + error.message

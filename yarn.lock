@@ -3991,11 +3991,11 @@ __metadata:
 
 "panolens@file:vendor/panolens-0.12.1.tgz::locator=pano%40workspace%3A.":
   version: 0.12.1
-  resolution: "panolens@file:vendor/panolens-0.12.1.tgz#vendor/panolens-0.12.1.tgz::hash=04d5f6&locator=pano%40workspace%3A."
+  resolution: "panolens@file:vendor/panolens-0.12.1.tgz#vendor/panolens-0.12.1.tgz::hash=d21f2e&locator=pano%40workspace%3A."
   dependencies:
     "@tweenjs/tween.js": "npm:^25.0.0"
     three: "npm:^0.188.0"
-  checksum: 10c0/e5b454874c4a284ad04ae952210b3b00db04bc348c526fc87828eae1437640c1de4598722c69b5de6283483ecb339e57a0cd3916727e48c930688c7c73ad6afa
+  checksum: 10c0/1ce979dacf3ddc97d74533715bde08343fe76a6a88c2f613f4d41cedcc820d2d2619ed6525470473cd7fdba286e8914ab2ba48bff6dfcb1219ec23bd9dc21907
   languageName: node
   linkType: hard
 

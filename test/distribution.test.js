@@ -14,8 +14,13 @@ window.HTMLCanvasElement.prototype.getContext = () => ({
   scale () {}, clearRect () {}, beginPath () {}, arc () {}, fill () {}, stroke () {}, closePath () {}
 })
 
-for (const format of ['ESM', 'CommonJS']) {
-  test(format + ' shares external Panolens objects and the animation clock', async t => {
+for (const [format, display, captioned] of [
+  ['ESM', 'block', true],
+  ['CommonJS', 'grid', false],
+  ['ESM', 'flex', true],
+  ['CommonJS', 'grid', true]
+]) {
+  test(format + ' shares Panolens and the animation clock in ' + display + (captioned ? ' with caption' : ''), async t => {
     const load = format === 'ESM' ? name => import(name) : require
     const Pano = await load('pano')
     const clock = window.TWEEN
@@ -39,13 +44,31 @@ for (const format of ['ESM', 'CommonJS']) {
     t.after(() => { Pano.Element.getConfig = getConfig })
     document.body.innerHTML = '<pano width="500" height="250" src="data:image/png;base64,"></pano>'
     const container = document.body.firstElementChild
-    container.style.display = format === 'CommonJS' ? 'grid' : 'block'
+    container.style.display = display
     if (format === 'CommonJS') container.style.position = 'absolute'
+    if (captioned) container.setAttribute('caption', 'A caption')
     const element = new Pano.Element(container)
     t.after(() => element.viewer.destroy())
     element.init()
+    const surface = element.viewer.container
+    if (captioned) {
+      const caption = container.querySelector('em')
+      assert.equal(caption.textContent, 'A caption')
+      assert.equal(caption.previousElementSibling, surface)
+      const content = surface.parentElement
+      assert.equal(content.parentElement, container)
+      assert.equal(content.style.width, '100%')
+      assert.equal(content.style.minWidth, '0px')
+      assert.equal(container.children.length, 1)
+      assert.equal(container.contains(caption), true)
+      assert.equal(surface.contains(renderer.domElement), true)
+      assert.equal(surface.contains(element.viewer.widget.mask), true)
+    } else {
+      assert.equal(surface, container)
+      assert.equal(container.querySelector('em'), null)
+    }
     assert.equal(container.style.position, format === 'CommonJS' ? 'absolute' : 'relative')
-    assert.equal(container.style.display, format === 'CommonJS' ? 'grid' : 'flow-root')
+    assert.equal(container.style.display, display === 'block' ? 'flow-root' : display)
     const click = { target: renderer.domElement, clientX: 50, clientY: 50, preventDefault () {} }
     for (const hidden of [true, false]) {
       element.viewer.onMouseDown(click)
@@ -58,7 +81,7 @@ for (const format of ['ESM', 'CommonJS']) {
     element.pano.add(spot)
     element.pano.toggleInfospotVisibility(true)
     clock.update(performance.now() + 1000)
-    assert.equal(spot.container, container)
+    assert.equal(spot.container, surface)
     assert.equal(typeof spot.HANDLER_FOCUS, 'function')
     assert.equal(spot.material.opacity, 1)
 
@@ -66,7 +89,7 @@ for (const format of ['ESM', 'CommonJS']) {
     element.viewer.add(other)
     element.viewer.setPanorama(other)
     clock.update(performance.now() + 3000)
-    assert.equal(other.container, container)
+    assert.equal(other.container, surface)
     assert.equal(other.loaded, true)
     assert.equal(other.material.opacity, 1)
   })

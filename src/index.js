@@ -57,10 +57,26 @@ export class Element {
     const height = Number(this.container.attributes.height.nodeValue) * 1.0
     const aspect = height / width
     const targetHeight = aspect * this.container.parentElement.offsetWidth
-    // set the height of container to calculated target height
-    this.container.style.setProperty('height', `${targetHeight}px`)
-    // set the config
+    // A caption needs room in normal flow, outside the canvas and Settings mask.
     this.config = Element.getConfig(container)
+    let surface = container
+    if (container.getAttribute('caption') && this.config.container === container) {
+      // Keep the viewport and caption together as one full-width flex or grid item.
+      const content = container.ownerDocument.createElement('div')
+      content.className = 'pano-content'
+      content.style.width = '100%'
+      content.style.minWidth = '0px'
+      container.appendChild(content)
+      this.captionContainer = content
+      surface = container.ownerDocument.createElement('div')
+      surface.className = 'pano-viewport'
+      surface.style.position = 'relative'
+      surface.style.display = 'flow-root'
+      container.style.height = 'auto'
+      content.appendChild(surface)
+      this.config.container = surface
+    }
+    surface.style.height = `${targetHeight}px`
     // set the img src from container attributes
     this.src = this.container.attributes.src.nodeValue
     // initialize the panorama and camera
@@ -78,7 +94,8 @@ export class Element {
     if (this.caption) {
       const captionDiv = document.createElement('em')
       captionDiv.appendChild(document.createTextNode(this.caption))
-      this.container.appendChild(captionDiv)
+      const parent = this.captionContainer || this.container
+      parent.appendChild(captionDiv)
     }
   }
 }
